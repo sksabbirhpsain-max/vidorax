@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VidoraX Admin</title><body style="font:16px sans-serif;background:#0b0220;color:#fff;max-width:500px;margin:auto;padding:16px"><h1>VidoraX Admin</h1><form id="f"><input type="password" id="p" placeholder="Password"><button>Log in</button></form><div id="d"></div>
+<script>
+const el=(t,x='')=>Object.assign(document.createElement(t),{textContent:x});
+async function call(u,b){const r=await fetch(u,b&&{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}),j=await r.json();if(!r.ok)throw Error(j.error);return j}
+function show(s){f.hidden=true;d.replaceChildren(el('p',`Visits: ${s.visits} | Downloads: ${s.downloads} | Media API: ${s.api?'configured':'not configured'}`));const box=(t,on,v)=>{const l=el('label'),c=el('input');c.type='checkbox';c.checked=on;c.value=v;l.style.display='block';l.append(c,' '+t);d.append(l);return c};
+const m=box('Maintenance mode',s.maintenance),ps=s.platforms.map(p=>box('Turn off '+p,s.off.includes(p),p)),b=el('button','Save settings');b.onclick=()=>call('/api/admin',{maintenance:m.checked,off:ps.filter(c=>c.checked).map(c=>c.value)}).then(show).catch(e=>alert(e.message));d.append(b,el('h2','Messages'),...s.messages.map(x=>el('p',`${x.at.slice(0,10)} ${x.email}: ${x.message}`)))}
+f.onsubmit=e=>{e.preventDefault();call('/api/login',{password:p.value}).then(()=>call('/api/admin')).then(show).catch(e=>alert(e.message))};call('/api/admin').then(show).catch(()=>{});
+</script>
